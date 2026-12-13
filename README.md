@@ -1,14 +1,52 @@
 # Mac Security Assistant
 
-Projet d'apprentissage : consulter les informations disponibles sur la protection
-d'un Mac, appliquer des règles explicites et ajouter ensuite une explication par IA.
+Projet d'apprentissage en Python : consulter les informations disponibles sur la
+protection d'un Mac et obtenir une explication avec un modèle local via Ollama.
+
+[Dépôt GitHub privé](https://github.com/dhekrazaied/mac-security-assistant) ·
+[Guide de démarrage](DEMARRAGE.md) ·
+[Code IA expliqué ligne par ligne](COMPRENDRE_IA_LOCALE.md)
 
 Le diagnostic affiche la version de macOS et recherche le composant XProtect
 dans deux emplacements du système, puis lit sa version si elle est accessible.
-La vérification de son fonctionnement,
-la surveillance automatique et la validation de qualité de l'IA restent à développer.
+Le contrôle de son fonctionnement, l'exécution périodique et l'évaluation
+approfondie des réponses IA restent à réaliser.
 La présence d'un composant de sécurité ne prouve pas que la protection est active.
 Une information inaccessible sera indiquée comme inconnue.
+
+## Prérequis
+
+- Un Mac et Python 3 pour le diagnostic. Aucun paquet Python supplémentaire n'est nécessaire.
+- Ollama ouvert et un modèle téléchargé pour l'option `--expliquer-ia` uniquement.
+- Aucune clé API nécessaire pour l'analyse locale.
+
+Si vous récupérez une nouvelle copie du projet, utiliser un compte ayant accès
+au dépôt privé :
+
+```sh
+git clone https://github.com/dhekrazaied/mac-security-assistant.git
+cd mac-security-assistant
+```
+
+Si le dossier est déjà présent sur le Mac, utiliser cette copie. Toutes les
+commandes suivantes se lancent depuis le dossier contenant `diagnostic.py`.
+
+## Commandes disponibles
+
+| Commande | Résultat |
+|---|---|
+| `python3 diagnostic.py` | Affiche le diagnostic, sans rapport ni appel IA. |
+| `python3 diagnostic.py --rapport` | Enregistre aussi le diagnostic brut daté. |
+| `python3 diagnostic.py --preparer-ia` | Prépare un fichier à copier dans une IA, sans appel au modèle. |
+| `python3 diagnostic.py --expliquer-ia` | Appelle Ollama avec `gemma3:4b` et enregistre l'explication locale. |
+| `python3 diagnostic.py --expliquer-ia --modele gemma3:1b` | Utilise le modèle plus petit, à télécharger au préalable. |
+| `python3 diagnostic.py --help` | Affiche les options. |
+
+Pour conserver le rapport brut et obtenir une explication dans la même exécution :
+
+```sh
+python3 diagnostic.py --rapport --expliquer-ia
+```
 
 ## Exécuter le premier diagnostic
 
@@ -68,13 +106,15 @@ Les deux fichiers restent locaux et sont exclus de Git.
 
 ## Automatiser l'explication avec un modèle local
 
-Le code est prêt pour Ollama. La validation réelle du modèle doit être faite
-après son installation ; les tests automatisés simulent ses réponses.
+L'intégration Ollama est disponible sur `main`. La génération avec le vrai modèle
+et la qualité de ses réponses restent à confirmer ; les sept tests automatisés
+passent avec des réponses simulées.
 
 1. Installer puis ouvrir [Ollama pour macOS](https://ollama.com/download/mac).
 2. Vérifier dans le Terminal : `ollama --version`.
 3. Télécharger le modèle : `ollama pull gemma3:4b` (environ 3,4 Go, Internet nécessaire).
-4. Dans le dossier du projet, lancer :
+4. Vérifier sa présence avec `ollama list`.
+5. Dans le dossier du projet, lancer :
 
 ```sh
 python3 diagnostic.py --expliquer-ia
@@ -86,6 +126,8 @@ Le programme ne télécharge pas de modèle, ne suit pas de redirection HTTP et
 n'utilise pas les proxys de l'environnement. Aucun outil d'action n'est fourni au
 modèle. Ollama doit rester ouvert. Le téléchargement initial et les mises à jour
 de l'application peuvent utiliser Internet ; ils sont distincts de l'analyse.
+Le premier appel peut prendre un moment ; le délai d'attente de la requête est
+de 180 secondes.
 
 Une explication réussie est affichée et enregistrée dans `reports/explication-ia-....txt`
 avec le diagnostic initial, la date et le nom du modèle pour permettre la comparaison.
@@ -151,12 +193,51 @@ les composants ou de toutes les données de protection associés à XProtect.
 
 ## Progression
 
-1. Préparer Git et GitHub.
-2. Identifier la version de macOS et la protection utilisée avec des contrôles en lecture seule.
-3. Développer un premier contrôle Python et afficher ses limites.
-4. Produire un rapport local et tester les erreurs et informations manquantes.
-5. Ajouter une explication par IA à partir de données fictives ou expurgées.
-6. Ajouter une exécution périodique lorsque le contrôle est validé.
+| Étape | État |
+|---|---|
+| Git et dépôt GitHub privé | En place. |
+| Version macOS, présence et version XProtect | Implémentées et vérifiées localement. |
+| Rapport texte local | Implémenté et vérifié. |
+| Préparation manuelle d'une demande IA | Implémentée et essayée dans le chat. |
+| Explication automatique via Ollama | Implémentée ; tests simulés réussis, génération réelle à confirmer. |
+| Exécution périodique et évaluation approfondie de l'IA | À réaliser. |
+
+## Organisation des fichiers
+
+| Fichier ou dossier | Rôle |
+|---|---|
+| [diagnostic.py](diagnostic.py) | Diagnostic, options et sauvegarde des résultats. |
+| [analyse_ia.py](analyse_ia.py) | Sélection des observations et préparation des consignes. |
+| [ia_locale.py](ia_locale.py) | Connexion à Ollama et vérification du format de la réponse. |
+| [tests/test_ia_locale.py](tests/test_ia_locale.py) | Sept tests sans modèle ni requête réseau. |
+| [DEMARRAGE.md](DEMARRAGE.md) | Installation et premier essai. |
+| [COMPRENDRE_IA_LOCALE.md](COMPRENDRE_IA_LOCALE.md) | Explication du code IA ligne par ligne. |
+| `reports/` | Résultats locaux, créés à la première sauvegarde et exclus de Git. |
+
+## Retrouver les résultats
+
+| Nom du fichier | Contenu |
+|---|---|
+| `diagnostic-….txt` | Diagnostic brut avec date et décalage horaire local. |
+| `demande-ia-….txt` | Consignes et observations sélectionnées pour un transfert manuel. |
+| `explication-ia-….txt` | Diagnostic initial, nom du modèle et explication marquée « à vérifier ». |
+
+Le chemin du fichier créé est affiché dans le Terminal. Après une première
+sauvegarde, `open reports` ouvre le dossier dans Finder.
+
+## Dépannage
+
+| Situation | Vérification ou comportement |
+|---|---|
+| `ollama` introuvable | Ouvrir Ollama, vérifier son installation et essayer dans un nouveau Terminal. |
+| Ollama inaccessible ou trop lent | Vérifier qu'Ollama est ouvert et réessayer. |
+| Modèle indisponible | Vérifier `ollama list`, puis utiliser `ollama pull gemma3:4b` si nécessaire. |
+| Réponse vide, illisible ou tronquée | L'analyse échoue explicitement ; aucun rapport d'explication réussie n'est créé. |
+| Échec d'écriture | Une erreur est affichée et le code de sortie vaut 1. |
+
+Un rapport brut demandé avec `--rapport` peut déjà exister si l'appel IA échoue
+ensuite. Chaque exécution reste déclenchée par l'utilisateur : aucune tâche
+planifiée n'est installée.
 
 ## Organisation Git
 
@@ -170,4 +251,6 @@ les composants ou de toutes les données de protection associés à XProtect.
 
 Les rapports, journaux et fichiers `.env` sont exclus de Git. Ne jamais enregistrer
 de clés API, de mots de passe ou de rapports contenant des données personnelles
-dans les fichiers suivis par Git. L'IA sera ajoutée après validation du collecteur.
+dans les fichiers suivis par Git. Ne pas forcer l'ajout des fichiers exclus.
+Le diagnostic et l'explication IA n'ont pas besoin d'être publiés pour partager
+le code du projet.
