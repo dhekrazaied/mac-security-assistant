@@ -1,7 +1,12 @@
 """Diagnostic en lecture seule : macOS, présence et version de XProtect."""
 
+import argparse
 import platform
 import plistlib
+import sys
+from contextlib import redirect_stdout
+from datetime import datetime
+from io import StringIO
 from pathlib import Path
 from xml.parsers.expat import ExpatError
 
@@ -43,8 +48,9 @@ def verifier_presence_xprotect():
     print("État de fonctionnement de la protection : non déterminé")
 
 
-def main():
+def afficher_diagnostic():
     print("=== Diagnostic du Mac ===")
+    print(f"Date du contrôle : {datetime.now().astimezone().isoformat(timespec='seconds')}")
 
     if platform.system() != "Darwin":
         print("Ce diagnostic est prévu pour macOS.")
@@ -60,5 +66,39 @@ def main():
     verifier_presence_xprotect()
 
 
+def enregistrer_rapport(contenu, dossier):
+    dossier.mkdir(parents=True, exist_ok=True)
+    horodatage = datetime.now().astimezone().strftime("%Y%m%d-%H%M%S-%f")
+    fichier = dossier / f"diagnostic-{horodatage}.txt"
+    with fichier.open("x", encoding="utf-8") as rapport:
+        rapport.write(contenu)
+    return fichier
+
+
+def main():
+    options = argparse.ArgumentParser(description="Diagnostic local de macOS et XProtect.")
+    options.add_argument(
+        "--rapport", action="store_true", help="Enregistrer aussi un rapport texte local."
+    )
+    arguments = options.parse_args()
+
+    contenu = StringIO()
+    with redirect_stdout(contenu):
+        afficher_diagnostic()
+    resultat = contenu.getvalue()
+    print(resultat, end="")
+
+    if arguments.rapport:
+        dossier = Path(__file__).resolve().parent / "reports"
+        try:
+            fichier = enregistrer_rapport(resultat, dossier)
+        except OSError as erreur:
+            print(f"Impossible d'enregistrer le rapport : {erreur}", file=sys.stderr)
+            return 1
+        print(f"Rapport enregistré : {fichier}")
+
+    return 0
+
+
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
