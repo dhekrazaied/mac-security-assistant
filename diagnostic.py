@@ -10,6 +10,8 @@ from io import StringIO
 from pathlib import Path
 from xml.parsers.expat import ExpatError
 
+from analyse_ia import preparer_demande_ia
+
 
 def lire_version_xprotect(emplacement):
     fichier = emplacement / "Contents" / "Info.plist"
@@ -66,10 +68,10 @@ def afficher_diagnostic():
     verifier_presence_xprotect()
 
 
-def enregistrer_rapport(contenu, dossier):
+def enregistrer_rapport(contenu, dossier, prefixe="diagnostic"):
     dossier.mkdir(parents=True, exist_ok=True)
     horodatage = datetime.now().astimezone().strftime("%Y%m%d-%H%M%S-%f")
-    fichier = dossier / f"diagnostic-{horodatage}.txt"
+    fichier = dossier / f"{prefixe}-{horodatage}.txt"
     with fichier.open("x", encoding="utf-8") as rapport:
         rapport.write(contenu)
     return fichier
@@ -79,6 +81,10 @@ def main():
     options = argparse.ArgumentParser(description="Diagnostic local de macOS et XProtect.")
     options.add_argument(
         "--rapport", action="store_true", help="Enregistrer aussi un rapport texte local."
+    )
+    options.add_argument(
+        "--preparer-ia", action="store_true",
+        help="Créer un texte à copier dans une IA, sans envoi automatique."
     )
     arguments = options.parse_args()
 
@@ -96,6 +102,17 @@ def main():
             print(f"Impossible d'enregistrer le rapport : {erreur}", file=sys.stderr)
             return 1
         print(f"Rapport enregistré : {fichier}")
+
+    if arguments.preparer_ia:
+        dossier = Path(__file__).resolve().parent / "reports"
+        try:
+            demande = preparer_demande_ia(resultat)
+            fichier = enregistrer_rapport(demande, dossier, prefixe="demande-ia")
+        except OSError as erreur:
+            print(f"Impossible de préparer le fichier pour l'IA : {erreur}", file=sys.stderr)
+            return 1
+        print(f"Texte pour l'IA enregistré : {fichier}")
+        print("Aucune requête IA effectuée. Relisez le fichier avant de le partager.")
 
     return 0
 
