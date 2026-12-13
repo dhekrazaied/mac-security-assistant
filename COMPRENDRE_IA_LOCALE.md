@@ -1,6 +1,10 @@
 # Comprendre ia_locale.py, ligne par ligne
 
-Ce guide couvre le nouveau fichier `ia_locale.py`. Les lignes vides servent à
+Ce guide couvre le fichier [ia_locale.py](ia_locale.py). Pour l'installation et
+le premier essai, suivre [le démarrage](DEMARRAGE.md). Pour les commandes et
+les limites du diagnostic, consulter [le README](README.md).
+
+Les lignes vides servent à
 séparer les idées. Elles n'exécutent rien. Les numéros correspondent à cette
 version du fichier ; ils peuvent changer lors des prochaines étapes.
 
