@@ -4,7 +4,8 @@ Projet d'apprentissage : consulter les informations disponibles sur la protectio
 d'un Mac, appliquer des règles explicites et ajouter ensuite une explication par IA.
 
 Le diagnostic affiche la version de macOS et recherche le composant XProtect
-dans deux emplacements du système. La vérification de son fonctionnement,
+dans deux emplacements du système, puis lit sa version si elle est accessible.
+La vérification de son fonctionnement,
 la surveillance automatique et l'intégration IA restent à développer.
 La présence d'un composant de sécurité ne prouve pas que la protection est active.
 Une information inaccessible sera indiquée comme inconnue.
@@ -35,6 +36,18 @@ Un composant repéré ne prouve pas que la protection fonctionne ni qu'elle est 
 jour. Un composant non repéré peut correspondre à un emplacement différent ou
 inaccessible ; ce résultat ne signifie pas « antivirus désactivé ». Les autres
 antivirus éventuellement installés ne sont pas recherchés à cette étape.
+
+## Lire la version de XProtect
+
+La fonction `lire_version_xprotect` lit `Contents/Info.plist` dans le composant
+repéré. `plistlib` est inclus avec Python et permet de lire ce format Apple.
+Le champ `CFBundleShortVersionString` fournit la version déclarée du composant.
+Si le fichier est inaccessible, illisible ou ne contient pas de version valide,
+le résultat reste « inconnue » et le diagnostic continue.
+
+Ce numéro n'est pas comparé à une référence officielle : le programme ne conclut
+donc pas que XProtect est à jour. Il ne vérifie pas non plus la version de tous
+les composants ou de toutes les données de protection associés à XProtect.
 
 ## Progression
 
