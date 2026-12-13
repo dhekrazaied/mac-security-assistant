@@ -6,7 +6,7 @@ d'un Mac, appliquer des règles explicites et ajouter ensuite une explication pa
 Le diagnostic affiche la version de macOS et recherche le composant XProtect
 dans deux emplacements du système, puis lit sa version si elle est accessible.
 La vérification de son fonctionnement,
-la surveillance automatique et l'intégration IA restent à développer.
+la surveillance automatique et la validation de qualité de l'IA restent à développer.
 La présence d'un composant de sécurité ne prouve pas que la protection est active.
 Une information inaccessible sera indiquée comme inconnue.
 
@@ -19,7 +19,7 @@ python3 diagnostic.py
 ```
 
 Ce programme lit la version du système et affiche le résultat dans le Terminal.
-Il ne modifie aucun réglage et ne transmet pas les résultats. Sans option,
+Il ne modifie aucun réglage. Sans option, il ne contacte aucun modèle et
 il n'enregistre pas de rapport.
 
 ## Sauvegarder un rapport local
@@ -65,6 +65,61 @@ garantissent pas son exactitude : la vérification humaine reste nécessaire.
 
 Les options peuvent être combinées : `python3 diagnostic.py --rapport --preparer-ia`.
 Les deux fichiers restent locaux et sont exclus de Git.
+
+## Automatiser l'explication avec un modèle local
+
+Le code est prêt pour Ollama. La validation réelle du modèle doit être faite
+après son installation ; les tests automatisés simulent ses réponses.
+
+1. Installer puis ouvrir [Ollama pour macOS](https://ollama.com/download/mac).
+2. Vérifier dans le Terminal : `ollama --version`.
+3. Télécharger le modèle : `ollama pull gemma3:4b` (environ 3,4 Go, Internet nécessaire).
+4. Dans le dossier du projet, lancer :
+
+```sh
+python3 diagnostic.py --expliquer-ia
+```
+
+La commande contacte uniquement l'API locale `http://127.0.0.1:11434/api/generate`
+et sélectionne un modèle installé localement. Aucune clé API n'est nécessaire.
+Le programme ne télécharge pas de modèle, ne suit pas de redirection HTTP et
+n'utilise pas les proxys de l'environnement. Aucun outil d'action n'est fourni au
+modèle. Ollama doit rester ouvert. Le téléchargement initial et les mises à jour
+de l'application peuvent utiliser Internet ; ils sont distincts de l'analyse.
+
+Une explication réussie est affichée et enregistrée dans `reports/explication-ia-....txt`
+avec le diagnostic initial, la date et le nom du modèle pour permettre la comparaison.
+Le modèle reçoit uniquement les observations sélectionnées par `analyse_ia.py`,
+sans la date ni les chemins locaux. Le modèle est déchargé après chaque demande.
+
+Si nécessaire, choisir le modèle plus petit après téléchargement :
+
+```sh
+ollama pull gemma3:1b
+python3 diagnostic.py --expliquer-ia --modele gemma3:1b
+```
+
+Une erreur de connexion, un modèle absent ou une réponse vide ou tronquée arrête
+l'analyse avec un message et un code de sortie 1. Aucun rapport d'explication
+réussie n'est enregistré dans ce cas. Un rapport brut demandé avec `--rapport`
+peut néanmoins avoir été enregistré avant l'appel IA.
+
+Relire l'explication : sa qualité n'est pas garantie par le fait qu'elle est locale.
+Pour l'évaluer, vérifier les trois points suivants : versions correctement citées,
+inconnues conservées, aucune affirmation injustifiée sur une infection, la mise à
+jour ou le fonctionnement de XProtect.
+
+Lire [l'explication ligne par ligne du module](COMPRENDRE_IA_LOCALE.md).
+
+Tests sans Ollama ni accès réseau :
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+Références : [installation macOS](https://docs.ollama.com/macos),
+[API de génération](https://docs.ollama.com/api/generate),
+[modèle Gemma 3 4B](https://ollama.com/library/gemma3:4b).
 
 ## Comprendre le contrôle de XProtect
 
