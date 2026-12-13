@@ -11,6 +11,7 @@ from pathlib import Path
 from xml.parsers.expat import ExpatError
 
 from analyse_ia import preparer_demande_ia
+from ia_locale import ErreurIALocale, MODELES_LOCAUX, expliquer_diagnostic
 
 
 def lire_version_xprotect(emplacement):
@@ -86,6 +87,14 @@ def main():
         "--preparer-ia", action="store_true",
         help="Créer un texte à copier dans une IA, sans envoi automatique."
     )
+    options.add_argument(
+        "--expliquer-ia", action="store_true",
+        help="Demander une explication à Ollama sur ce Mac et l'enregistrer."
+    )
+    options.add_argument(
+        "--modele", choices=MODELES_LOCAUX, default="gemma3:4b",
+        help="Modèle local pour --expliquer-ia (par défaut : gemma3:4b)."
+    )
     arguments = options.parse_args()
 
     contenu = StringIO()
@@ -112,7 +121,29 @@ def main():
             print(f"Impossible de préparer le fichier pour l'IA : {erreur}", file=sys.stderr)
             return 1
         print(f"Texte pour l'IA enregistré : {fichier}")
-        print("Aucune requête IA effectuée. Relisez le fichier avant de le partager.")
+        print("Cette préparation ne contacte aucun modèle. Relisez le fichier avant partage.")
+
+    if arguments.expliquer_ia:
+        print(f"Analyse locale avec {arguments.modele} en cours…", flush=True)
+        try:
+            explication = expliquer_diagnostic(resultat, modele=arguments.modele)
+        except ErreurIALocale as erreur:
+            print(f"Analyse IA impossible : {erreur}", file=sys.stderr)
+            return 1
+
+        avertissement = "Explication générée par une IA locale, à vérifier."
+        print(f"\n{avertissement}\n{explication}")
+        rapport_ia = (
+            f"{avertissement}\nModèle : {arguments.modele}\n\n"
+            f"{resultat}\n=== Explication IA ===\n{explication}\n"
+        )
+        dossier = Path(__file__).resolve().parent / "reports"
+        try:
+            fichier = enregistrer_rapport(rapport_ia, dossier, prefixe="explication-ia")
+        except OSError as erreur:
+            print(f"Impossible d'enregistrer l'explication : {erreur}", file=sys.stderr)
+            return 1
+        print(f"Explication enregistrée : {fichier}")
 
     return 0
 
