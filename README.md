@@ -40,6 +40,32 @@ l'erreur avec un code de sortie égal à 1.
 
 Pour afficher l'aide : `python3 diagnostic.py --help`.
 
+## Préparer une explication par IA
+
+```sh
+python3 diagnostic.py --preparer-ia
+```
+
+Cette option prépare un fichier `reports/demande-ia-....txt` avec des consignes
+et les observations du diagnostic. Il s'agit d'une préparation : le programme
+n'appelle aucun modèle et ne génère pas lui-même l'explication. Aucune clé API
+n'est nécessaire.
+
+Le module `analyse_ia.py` sélectionne uniquement les lignes de statut et de version.
+Il omet la date, l'emplacement du composant et le chemin du rapport. Cela réduit
+les données partagées, sans garantir l'anonymat de tout contenu possible.
+
+1. Ouvrir et relire le fichier créé.
+2. Copier son contenu dans l'IA de votre choix si vous souhaitez partager ces observations.
+3. Comparer sa réponse aux données : elle doit conserver les limites et les inconnues.
+
+Une réponse qui affirme que XProtect fonctionne ou est à jour ne serait pas
+justifiée par ce diagnostic. Les consignes aident à encadrer la réponse mais ne
+garantissent pas son exactitude : la vérification humaine reste nécessaire.
+
+Les options peuvent être combinées : `python3 diagnostic.py --rapport --preparer-ia`.
+Les deux fichiers restent locaux et sont exclus de Git.
+
 ## Comprendre le contrôle de XProtect
 
 Le programme recherche un dossier `XProtect.bundle` aux emplacements suivants :
