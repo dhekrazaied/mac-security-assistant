@@ -19,7 +19,26 @@ python3 diagnostic.py
 ```
 
 Ce programme lit la version du système et affiche le résultat dans le Terminal.
-Il ne modifie aucun réglage et n'enregistre ni ne transmet les résultats.
+Il ne modifie aucun réglage et ne transmet pas les résultats. Sans option,
+il n'enregistre pas de rapport.
+
+## Sauvegarder un rapport local
+
+```sh
+python3 diagnostic.py --rapport
+```
+
+Le diagnostic inclut la date du contrôle avec le décalage horaire local. L'option
+`--rapport` enregistre également le texte affiché dans un nouveau fichier UTF-8,
+dans le dossier `reports` situé à côté du programme. Le chemin du rapport est
+affiché à la fin. Les rapports précédents sont conservés.
+
+Ce dossier est exclu de Git par `.gitignore` : les rapports ne sont pas envoyés
+sur GitHub lors d'un ajout normal des fichiers. Aucun appel à une IA n'est effectué.
+Si l'enregistrement échoue, le diagnostic reste affiché et le programme signale
+l'erreur avec un code de sortie égal à 1.
+
+Pour afficher l'aide : `python3 diagnostic.py --help`.
 
 ## Comprendre le contrôle de XProtect
 
