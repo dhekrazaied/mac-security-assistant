@@ -14,6 +14,18 @@ approfondie des réponses IA restent à réaliser.
 La présence d'un composant de sécurité ne prouve pas que la protection est active.
 Une information inaccessible sera indiquée comme inconnue.
 
+## Démonstration avec Ollama
+
+Exécution réelle de `python3 diagnostic.py --expliquer-ia` avec le modèle local
+`gemma3:4b` : diagnostic XProtect, explication en français et sauvegarde du résultat.
+
+![Diagnostic macOS et explication générée localement avec Ollama et Gemma 3](docs/images/diagnostic-ollama.png)
+
+Cette capture montre la sortie brute du modèle. Certaines formulations, notamment
+« fonctionne à la version », sont imprécises : seules la présence du composant et
+sa version ont été observées. Son fonctionnement et son état de mise à jour
+restent non déterminés. L'évaluation de la qualité des réponses reste à poursuivre.
+
 ## Prérequis
 
 - Un Mac et Python 3 pour le diagnostic. Aucun paquet Python supplémentaire n'est nécessaire.
@@ -106,9 +118,9 @@ Les deux fichiers restent locaux et sont exclus de Git.
 
 ## Automatiser l'explication avec un modèle local
 
-L'intégration Ollama est disponible sur `main`. La génération avec le vrai modèle
-et la qualité de ses réponses restent à confirmer ; les sept tests automatisés
-passent avec des réponses simulées.
+L'intégration Ollama est disponible sur `main`. Une génération avec le vrai modèle
+est illustrée dans la démonstration ci-dessus. Les sept tests automatisés passent
+avec des réponses simulées ; l'évaluation approfondie de la qualité reste à réaliser.
 
 1. Installer puis ouvrir [Ollama pour macOS](https://ollama.com/download/mac).
 2. Vérifier dans le Terminal : `ollama --version`.
@@ -199,7 +211,7 @@ les composants ou de toutes les données de protection associés à XProtect.
 | Version macOS, présence et version XProtect | Implémentées et vérifiées localement. |
 | Rapport texte local | Implémenté et vérifié. |
 | Préparation manuelle d'une demande IA | Implémentée et essayée dans le chat. |
-| Explication automatique via Ollama | Implémentée ; tests simulés réussis, génération réelle à confirmer. |
+| Explication automatique via Ollama | Implémentée ; tests simulés réussis et exécution réelle illustrée ci-dessus. Qualité à évaluer davantage. |
 | Exécution périodique et évaluation approfondie de l'IA | À réaliser. |
 
 ## Organisation des fichiers
