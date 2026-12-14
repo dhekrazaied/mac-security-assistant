@@ -82,8 +82,9 @@ Comparer la réponse aux observations :
 3. L'explication évite-t-elle toute conclusion injustifiée sur une infection,
    la mise à jour ou le fonctionnement de la protection ?
 
-Les tests simulés passent. La génération réelle et la qualité des réponses
-restent à confirmer ; cet essai permet de commencer cette validation.
+Les tests simulés passent et une génération réelle est illustrée dans le
+[README](README.md). La qualité reste à évaluer ; cet essai permet de vérifier
+le résultat sur votre installation.
 
 ## 5. Comprendre et tester le code
 
